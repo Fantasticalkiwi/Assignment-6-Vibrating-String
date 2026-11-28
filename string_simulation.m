@@ -25,13 +25,14 @@ function string_simulation(modality, vidflag)
 
     % set initial conditions
     U0 = zeros(n,1);
-    dUdt0 = randi([-2 2],n,1);
+    %dUdt0 = randi([-2 2],n,1);
+    dUdt0 = zeros(n,1);
     V0 = [U0;dUdt0];
     h_ref = 0.1;
     [BT_struct, p] = init_BT("Fehlberg");
     error_desired = 1e-6;
     growth_limit = 5;
-    epsilon = 0.1;
+    epsilon = 1;
 
     % run the integration
     [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
@@ -52,8 +53,7 @@ function string_simulation(modality, vidflag)
     fig1 = figure(1);
     if modality > 0
         tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
-        [Mtlist,Mlist] = modal_analysis(string_params,modality,epsilon,func,tspan, ...
-                        h_ref,BT_struct,p,error_desired,growth_limit);
+        [Mtlist,Mlist] = modal_analysis(string_params,modality,epsilon,tlist);
         size(Mtlist)
         size(Mlist)
     end
@@ -100,7 +100,6 @@ function string_simulation(modality, vidflag)
     set(gca,'TickLabelInterpreter','latex')
     % xticks([-100 -80 -60 -40 -20 0 20 40 60])
     fontsize(scale=1.5)
-
     % plot the animation
     for j = 1:length(tlist)
         Uf = Uf_func(tlist(j));

@@ -26,8 +26,7 @@
 %         y_positions are approximated at
 % V_list: the vector of positions, [y0', y1', y2', ..., (y_end)'] at each time 
 %         step for each mass
-function [tlist,Vlist] = modal_analysis(string_params,modality,epsilon,func,tspan, ...
-                        h_ref,BT_struct,p,error_desired,growth_limit)
+function [tlist,Vlist] = modal_analysis(string_params,modality,epsilon,tlist)
     % initialize parameters
     n = string_params.n;
     V_eq = zeros(n*2,1);
@@ -43,13 +42,11 @@ function [tlist,Vlist] = modal_analysis(string_params,modality,epsilon,func,tspa
 
     % calculate initial condition
     m = modality;
-    V0 = V_eq + epsilon.*[U_mode(:,m); zeros(n,1)];
+    %V0 = V_eq + epsilon.*[U_mode(:,m); zeros(n,1)];
 
-    tlist = explicit_RK_variable_step_integration(func,tspan,V0, ...
-                        h_ref,BT_struct,p,error_desired,growth_limit);
     Vlist = [];
     for i = 1:n
-        y_position = V_eq(i) + epsilon*U_mode(i,m)*cos(omega_n(m)*tlist);
+        y_position = V_eq(i) + epsilon*U_mode(i,m).*cos(omega_n(m).*tlist);
         Vlist(end+1,:) = y_position;
     end
     
