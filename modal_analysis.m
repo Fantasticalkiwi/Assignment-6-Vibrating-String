@@ -26,7 +26,7 @@
 %         y_positions are approximated at
 % V_list: the vector of positions, [y0', y1', y2', ..., (y_end)'] at each time 
 %         step for each mass
-function [tlist,Vlist] = modal_analysis(string_params,modality,epsilon,tlist)
+function [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist)
     % initialize parameters
     n = string_params.n;
     V_eq = zeros(n*2,1);
