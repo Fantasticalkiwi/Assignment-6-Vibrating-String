@@ -23,8 +23,13 @@ function string_params = init_string_params(num_masses);
     omega_Uf = 3;
 
     % system rate functions
-    Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
-    dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+    %Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
+    %dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+
+    % pulse functions
+    w = 2; h = 2;
+    Uf_func = @(t) b_spline_pulse(t,w,h);
+    dUfdt_func = @(t) b_spline_pulse_derivative(t,w,h);
 
     % generate struct
     string_params = struct();
