@@ -11,7 +11,7 @@ function string_simulation(modality, vidflag)
 
     % hardcoded conditions that one may wish to alter
     num_masses = 300;
-    ax_size = [-1,10,-2,2];
+    ax_size = [-1,15,-2,2];
     tspan = [0 10];
 
     % initialize string parameters
@@ -93,7 +93,7 @@ function string_simulation(modality, vidflag)
 
     % initialize the regular string
     string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
-        'LineWidth', 2, 'MarkerSize', 20);
+        'LineWidth', 2, 'MarkerSize', 5);
 
     %set up plot styling
     axis equal; 
@@ -104,10 +104,11 @@ function string_simulation(modality, vidflag)
     set(gca,'TickLabelInterpreter','latex')
     % xticks([-100 -80 -60 -40 -20 0 20 40 60])
     fontsize(scale=1.5)
+    x_positions = linspace(0,dx*n+2,n+2);
+
     % plot the animation
     for j = 1:length(tlist)
         Uf = Uf_func(tlist(j));
-        x_positions = linspace(0,dx*n+2,n+2);
         y_positions = [0;U(:,j);Uf];
         set(string, 'xdata', x_positions, 'ydata', y_positions);
         axis equal;
