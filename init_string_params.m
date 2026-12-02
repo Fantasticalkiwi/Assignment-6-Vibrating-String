@@ -17,17 +17,20 @@ function string_params = init_string_params(num_masses);
     total_mass = 1;
     tension_force = 50;
     string_length = 10;
-    damping_coeff = 0.001;
+    damping_coeff = 0;
     dx = string_length/(num_masses+1);
     amplitude_Uf = 0.5;
     omega_Uf = 3;
+    rho = total_mass/string_length;
+    %v = wavespeed
+    v = sqrt(tension_force/rho);
 
     % system rate functions
     %Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
     %dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
 
     % pulse functions
-    w = 2; h = 2;
+    w = .4; h = 1.8;
     Uf_func = @(t) b_spline_pulse(t,w,h);
     dUfdt_func = @(t) b_spline_pulse_derivative(t,w,h);
 
@@ -42,4 +45,7 @@ function string_params = init_string_params(num_masses);
     string_params.L = string_length;
     string_params.c = damping_coeff;
     string_params.dx = dx;
+    string_params.rho = rho;
+    string_params.v = v; %wavespeed
+    
 end

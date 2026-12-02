@@ -35,7 +35,7 @@ function string_simulation(modality, vidflag)
     Uf_func = string_params.Uf_func;
 
     % load string_params into rate function
-    func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params);
+    func = @(t_in,V_in) string_rate_func02(t_in,V_in,string_params);
 
     % run the integration
     [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
@@ -105,10 +105,10 @@ function string_simulation(modality, vidflag)
     % xticks([-100 -80 -60 -40 -20 0 20 40 60])
     fontsize(scale=1.5)
     x_positions = linspace(0,dx*n+2,n+2);
-
+    
     % plot the animation
     for j = 1:length(tlist)
-        Uf = Uf_func(tlist(j));
+        Uf = Uf_func(tlist(j))
         y_positions = [0;U(:,j);Uf];
         set(string, 'xdata', x_positions, 'ydata', y_positions);
         axis equal;
