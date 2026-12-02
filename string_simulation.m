@@ -15,7 +15,7 @@ function string_simulation(modality, vidflag)
     tspan = [0 10];
 
     % initialize string parameters
-    string_params = init_string_params(num_masses);
+    string_params = init_string_params(num_masses, "cosine");
     n = string_params.n;
     dx = string_params.dx;
     Uf_func = string_params.Uf_func;

@@ -13,7 +13,7 @@
 %    string_params.L: %length of string
 %    string_params.c: %damping coefficient
 %    string_params.dx: %horizontal spacing between masses
-function string_params = init_string_params(num_masses);
+function string_params = init_string_params(num_masses, func)
     total_mass = 1;
     tension_force = 50;
     string_length = 10;
@@ -22,15 +22,14 @@ function string_params = init_string_params(num_masses);
     amplitude_Uf = 0.5;
     omega_Uf = 3;
 
-    % system rate functions
-    %Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
-    %dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
-
-    % pulse functions
-    w = 2; h = 2;
-    Uf_func = @(t) b_spline_pulse(t,w,h);
-    dUfdt_func = @(t) b_spline_pulse_derivative(t,w,h);
-
+    if func == "cosine"         % system rate functions
+        Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
+        dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+    elseif func == "pulse"      % pulse functions
+        w = 2; h = 2;
+        Uf_func = @(t) b_spline_pulse(t,w,h);
+        dUfdt_func = @(t) b_spline_pulse_derivative(t,w,h);
+    end
 
     % generate struct
     string_params = struct();
