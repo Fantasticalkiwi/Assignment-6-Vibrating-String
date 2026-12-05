@@ -28,18 +28,9 @@ function traveling_waves_simulation(modality, vidflag)
     %dUdt0 = randi([-2 2],n,1);
     dUdt0 = zeros(n,1);
     V0 = [U0;dUdt0];
-    h_ref = 0.1;
-    [BT_struct, p] = init_BT("Fehlberg");
-    error_desired = 1e-6;
-    growth_limit = 5;
     epsilon = 1;
-    
-    Uf_func = string_params.Uf_func;
 
-    % load string_params into rate function
-    func = @(t_in,V_in) string_rate_func02(t_in,V_in,string_params);
     % run the integration
-
     [tlist,Vlist] = ode45(func, tspan, V0);
 
     if vidflag
@@ -53,47 +44,59 @@ function traveling_waves_simulation(modality, vidflag)
         writerObj = VideoWriter(input_fname);
         open(writerObj); %must call open before writing any frames
     end
-    clf
 
     % initialize the current figure and save as object
     % for plotting mode shapes, create a tiled layout
+    clf
     fig1 = figure(1);
     if modality > 0
-        tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
-        [Mtlist,Mlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
+        tiledlayout(3,1,'TileSpacing','compact','Padding','compact');
+
+        [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
+
+        % set up discrete model parameters and integration
+        n_discrete = 5;
+        discrete_string_params = init_string_params(n_discrete, "pulse");
+        discrete_dx = discrete_string_params.dx;
+        discrete_x = linspace(0,discrete_dx*n_discrete+2,n_discrete+2);
+        [Dtlist,Dlist] = modal_analysis(discrete_string_params,modality,epsilon,tlist);
     end    
 
     % forces the video to be high-quality
     set(fig1,'units','pixels','position',[0 0 1440 1080])
 
-    % initialize string
-    U = Vlist(:,1:n);
-
     % set up plot styling
     nexttile(1)
-    hold on; string = plot(0, 0); % do this to get the title to show
+    hold on; 
+    string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'g', ...
+        'LineWidth', 2, 'MarkerSize', 4);
     sgtitle("String Simulation: Traversing Wave", Interpreter="latex")
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
-    title("Mode Plot", Interpreter="latex");
     set(gca,'TickLabelInterpreter','latex')
-    if modality < 1
-        % initialize the string
-        string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
-            'LineWidth', 2, 'MarkerSize', 4);
+    axis equal;
+    axis(ax_size);
 
-    % for a modality plot, initialize a second tile
-    else
-        nexttile(1)
-        modal_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
-            'LineWidth', 2, 'MarkerSize', 20);
+    % for a modality plot, initalize a second and third tile
+    if modality > 0
+        sgtitle("Traversing Wave: Modal Comparison", Interpreter="latex")
+        title(sprintf("Mode %g Animation", modality), Interpreter="latex");
 
+        % discrete model mode
         nexttile(2)
-        % plot mode shape here
+        discrete_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
+            'LineWidth', 2, 'MarkerSize', 20);
+        axis equal; 
+        axis(ax_size);
+        xlabel("$X$ Position (-)", Interpreter="latex");
+        ylabel("$Y$ Position (-)", Interpreter="latex");
+        title(sprintf("Mode Shape %g",modality), Interpreter="latex");
+        set(gca,'TickLabelInterpreter','latex')
+
+        % mode shape
+        nexttile(3)
         plot_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'b', ...
             'LineWidth', 2, 'MarkerSize', 20);
-
-        %set up plot styling
         axis equal; 
         axis(ax_size);
         xlabel("$X$ Position (-)", Interpreter="latex");
@@ -102,41 +105,31 @@ function traveling_waves_simulation(modality, vidflag)
         set(gca,'TickLabelInterpreter','latex')
     end
 
-    %set up plot styling
-    axis equal; 
-    axis(ax_size);
-    xlabel("$X$ Position (-)", Interpreter="latex");
-    ylabel("$Y$ Position (-)", Interpreter="latex");
-    title("String Simulation", Interpreter="latex")
-    set(gca,'TickLabelInterpreter','latex')
     fontsize(scale=1.5)
-    x_positions = linspace(0,dx*n+2,n+2);
 
     % plot the animation
+    U = Vlist(:,1:n);
+    x_positions = linspace(0,dx*n+2,n+2);
     for j = 1:length(tlist)
-        if modality < 1
-            Uf = Uf_func(tlist(j));
-            y_positions = [0;U(j,:)';Uf];
-            set(string, 'xdata', x_positions, 'ydata', y_positions);
-            if j==1
-                axis equal;
-                axis(ax_size);
-            end
-            drawnow;
+        Uf = Uf_func(tlist(j));
+        y_positions = [0;U(j,:)';Uf]
+        set(string, 'xdata', x_positions, 'ydata', y_positions);
+        axis equal;
+        axis(ax_size);
+        drawnow;
 
-        else
-            nexttile(1)
-            Uf = Uf_func(Mtlist(j));
-            y_positions = [0;Mlist(:,j);Uf];
-            set(modal_string, 'xdata', x_positions, 'ydata', y_positions);
-            %axis equal;
+        if modality > 0                        
+            nexttile(2)
+            y_positions = [0;Dlist(:,j);Uf_func(Dtlist(j))];
+            set(discrete_string, 'xdata', discrete_x, 'ydata', y_positions);
+            axis equal;
             axis(ax_size); 
             drawnow;
 
-            nexttile(2)
-            y_positions = [0;U_mode(:,modality);0];
+            nexttile(3)
+            y_positions = [0;U_mode(:,modality);Uf_func(tlist(1))];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
-            %axis equal;
+            axis equal;
             axis(ax_size);
             drawnow;
         end

@@ -35,55 +35,52 @@ function string_simulation(modality, vidflag)
     epsilon = 1;
 
     % run the integration
-    [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
-        h_ref,BT_struct,p,error_desired,growth_limit);
+        [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
+            h_ref,BT_struct,p,error_desired,growth_limit);
 
     if vidflag
         mypath1 = 'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
-        fname = sprintf('video%g.avi',modality)
+        fname = sprintf('video%g.avi',modality);
         input_fname = [mypath1, fname];
 
         % create a videowriter, which will write frames to the animation file
         writerObj = VideoWriter(input_fname);
         open(writerObj); %must call open before writing any frames
     end
-    clf
 
     % initialize the current figure and save as object
-    % for plotting mode shapes, create a tiled layout
+    % for plotting mode shapes, create a tiled layout and overwrite the
+    % previous y-position list with a modal one
+    clf
     fig1 = figure(1);
     if modality > 0
         tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
-        [Mtlist,Mlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
+        [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
     end    
 
     % forces the video to be high-quality
     set(fig1,'units','pixels','position',[0 0 1440 1080])
 
-    % initialize string
-    U = Vlist(1:n,:);
-
-    % set up plot styling
+    % initialize string & set up plot styling
     nexttile(1)
-    hold on; string = plot(0, 0); % do this to get the title to show
-    sgtitle("String Simulation: Modal Comparison", Interpreter="latex")
+    hold on; 
+    string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
+        'LineWidth', 2, 'MarkerSize', 20);
+    sgtitle("String Simulation: Actuated Endpoint", Interpreter="latex")
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
-    title("Mode Plot", Interpreter="latex");
     set(gca,'TickLabelInterpreter','latex')
-    if modality < 1
-        % initialize the string
-        string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
-            'LineWidth', 2, 'MarkerSize', 20);
+    axis equal; 
+    axis(ax_size);
 
     % for a modality plot, initialize a second tile
-    else
-        nexttile(1)
-        modal_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
-            'LineWidth', 2, 'MarkerSize', 20);
+    if modality >0
+        % change the title to reflect modal analysis
+        sgtitle("Actuated String: Modal Comparison", Interpreter="latex")
+        title(sprintf("Mode %g Animation", modality), Interpreter="latex");
 
+        % plot mode shape on the second tile
         nexttile(2)
-        % plot mode shape here
         plot_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'b', ...
             'LineWidth', 2, 'MarkerSize', 20);
 
@@ -96,37 +93,23 @@ function string_simulation(modality, vidflag)
         set(gca,'TickLabelInterpreter','latex')
     end
 
-    %set up plot styling
-    axis equal; 
-    axis(ax_size);
-    xlabel("$X$ Position (-)", Interpreter="latex");
-    ylabel("$Y$ Position (-)", Interpreter="latex");
-    title("String Simulation", Interpreter="latex")
-    set(gca,'TickLabelInterpreter','latex')
     fontsize(scale=1.5)
 
     % plot the animation
+    U = Vlist(1:n,:);
+    x_positions = linspace(0,dx*n+2,n+2);
     for j = 1:length(tlist)
-        x_positions = linspace(0,dx*n+2,n+2);
-
-        if modality < 1
-            Uf = Uf_func(tlist(j));
-            y_positions = [0;U(:,j);Uf];
-            set(string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
-            axis(ax_size);
-            drawnow;
-        else
-            nexttile(1)
-            Uf = Uf_func(Mtlist(j));
-            y_positions = [0;Mlist(:,j);Uf];
-            set(modal_string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
-            axis(ax_size); 
-            drawnow;
-
+        Uf = Uf_func(tlist(j));
+        y_positions = [0;U(:,j);Uf];
+        set(string, 'xdata', x_positions, 'ydata', y_positions);
+        axis equal;
+        axis(ax_size);
+        drawnow;
+            
+        % compare with the mode shape if desired
+        if modality > 0
             nexttile(2)
-            y_positions = [0;U_mode(:,modality);0];
+            y_positions = [0;U_mode(:,modality);Uf_func(tlist(1))];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
             axis equal;
             axis(ax_size);
