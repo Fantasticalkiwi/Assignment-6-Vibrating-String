@@ -10,9 +10,9 @@ function traveling_waves_simulation(modality, vidflag)
     end
 
     % hardcoded conditions that one may wish to alter
-    num_masses = 30;
+    num_masses = 300;
     ax_size = [-1,15,-2,2];
-    tspan = [0 10];
+    tspan = linspace(0,4,1001);
 
     % initialize string parameters
     string_params = init_string_params(num_masses, "pulse");
@@ -39,12 +39,14 @@ function traveling_waves_simulation(modality, vidflag)
     % load string_params into rate function
     func = @(t_in,V_in) string_rate_func02(t_in,V_in,string_params);
     % run the integration
-    [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
-        h_ref,BT_struct,p,error_desired,growth_limit);
+
+    [tlist,Vlist] = ode45(func, tspan, V0);
 
     if vidflag
-        mypath1 = 'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
-        fname = sprintf('video%g.avi',modality)
+        %mypath1 = 'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
+        mypath1 ='C:\Users\kyue\OneDrive - Olin College of Engineering\Documents\MATLAB\Numerical Methods\Assignment-6-Traversing-Wave';
+ 
+        fname = sprintf('video%g.avi',modality);
         input_fname = [mypath1, fname];
 
         % create a videowriter, which will write frames to the animation file
@@ -65,12 +67,12 @@ function traveling_waves_simulation(modality, vidflag)
     set(fig1,'units','pixels','position',[0 0 1440 1080])
 
     % initialize string
-    U = Vlist(1:n,:);
+    U = Vlist(:,1:n);
 
     % set up plot styling
     nexttile(1)
     hold on; string = plot(0, 0); % do this to get the title to show
-    sgtitle("String Simulation: Modal Comparison", Interpreter="latex")
+    sgtitle("String Simulation: Traversing Wave", Interpreter="latex")
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
     title("Mode Plot", Interpreter="latex");
@@ -108,30 +110,33 @@ function traveling_waves_simulation(modality, vidflag)
     title("String Simulation", Interpreter="latex")
     set(gca,'TickLabelInterpreter','latex')
     fontsize(scale=1.5)
+    x_positions = linspace(0,dx*n+2,n+2);
 
     % plot the animation
     for j = 1:length(tlist)
-        x_positions = linspace(0,dx*n+2,n+2);
         if modality < 1
             Uf = Uf_func(tlist(j));
-            y_positions = [0;U(:,j);Uf];
+            y_positions = [0;U(j,:)';Uf];
             set(string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
-            axis(ax_size);
+            if j==1
+                axis equal;
+                axis(ax_size);
+            end
             drawnow;
+
         else
             nexttile(1)
             Uf = Uf_func(Mtlist(j));
             y_positions = [0;Mlist(:,j);Uf];
             set(modal_string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
+            %axis equal;
             axis(ax_size); 
             drawnow;
 
             nexttile(2)
             y_positions = [0;U_mode(:,modality);0];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
+            %axis equal;
             axis(ax_size);
             drawnow;
         end
