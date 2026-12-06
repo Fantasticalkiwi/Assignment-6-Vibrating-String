@@ -65,7 +65,7 @@ function traveling_waves_simulation(modality, vidflag)
         discrete_string_params = init_string_params(n_discrete, "pulse");
         discrete_dx = discrete_string_params.dx;
         discrete_x = linspace(0,discrete_dx*n_discrete+2,n_discrete+2);
-        [Dtlist,Dlist] = modal_analysis(discrete_string_params,modality,epsilon,tlist);
+        [Dlist, DU_mode, D_omegan] = modal_analysis_wave(discrete_string_params,modality,epsilon,tlist);
     end    
 
     % forces the video to be high-quality
@@ -107,7 +107,7 @@ function traveling_waves_simulation(modality, vidflag)
         axis(ax_size);
         xlabel("$X$ Position (-)", Interpreter="latex");
         ylabel("$Y$ Position (-)", Interpreter="latex");
-        title(sprintf("Mode Shape %g",modality), Interpreter="latex");
+        title(sprintf("Mode Shape %g at frequency %g rad/s",modality, D_omegan), Interpreter="latex");
         set(gca,'TickLabelInterpreter','latex')
     end
 
@@ -128,7 +128,7 @@ function traveling_waves_simulation(modality, vidflag)
 
         if modality > 0                        
             nexttile(2)
-            y_positions = [0;Dlist(:,j);Uf_func(Dtlist(j))];
+            y_positions = [0;Dlist(:,j);Uf_func(tlist(j))];
             set(discrete_string, 'xdata', discrete_x, 'ydata', y_positions);
             if j == 1
                 axis equal;
@@ -137,7 +137,7 @@ function traveling_waves_simulation(modality, vidflag)
             drawnow;
 
             nexttile(3)
-            y_positions = [0;U_mode(:,modality);Uf_func(tlist(1))];
+            y_positions = [0;DU_mode(:,modality);Uf_func(tlist(1))];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
             if j == 1
                 axis equal;
