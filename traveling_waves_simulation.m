@@ -8,8 +8,7 @@
 %          Set true to save video to a hard-coded path.  
 %OUTPUTS: None
 function traveling_waves_simulation(modality, vidflag)
-    % optional argument that defaults to off
-    % if true or 1, will save video
+    % optional arguments that default to 
     arguments
         modality (1,:) double = 0;
         vidflag (1,:) double = 0;

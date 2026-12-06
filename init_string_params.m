@@ -46,5 +46,4 @@ function string_params = init_string_params(num_masses, func)
     string_params.dx = dx;
     string_params.rho = rho;
     string_params.v = v; %wavespeed
-    
 end

@@ -36,14 +36,14 @@ function [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tl
     
     % solve the generalized eigenvalue problem
     [U_mode,eigvals] = eig(K_mat,M_mat);
+
     %resonance frequencies
     omega_n = sqrt(diag(eigvals));
     
-
-    % calculate initial condition
+    % save the y-positions in a list
     m = modality;
-    %V0 = V_eq + epsilon.*[U_mode(:,m); zeros(n,1)];
-
+    % omega_n = 1:n
+    % omega_n = omega_n.*(pi/string_params.L)
     Vlist = [];
     for i = 1:n
         y_position = V_eq(i) + epsilon*U_mode(i,m).*cos(omega_n(m).*tlist);
