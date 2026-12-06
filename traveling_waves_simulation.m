@@ -1,5 +1,11 @@
 % Function that simulates the vibrating string.
-%INPUTS: None
+%INPUTS: 
+% modality: An integer corresponding to the desired mode shape to plot.
+%           Input zero for no comparison; input a number greater than zero
+%           to see the mode shape of that number animated, in still, and
+%           compared to the discrete model. 
+% vidflag: A boolean determining whether or not a video should be saved.
+%          Set true to save video to a hard-coded path.  
 %OUTPUTS: None
 function traveling_waves_simulation(modality, vidflag)
     % optional argument that defaults to off

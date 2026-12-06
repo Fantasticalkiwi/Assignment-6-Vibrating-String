@@ -1,5 +1,11 @@
 % Function that simulates the vibrating string.
-%INPUTS: None
+%INPUTS: 
+% modality: An integer corresponding to the desired mode shape to plot.
+%           Input zero for no comparison; input a number greater than zero
+%           to see the mode shape of that number animated, in still, and
+%           compared to the discrete model. 
+% vidflag: A boolean determining whether or not a video should be saved.
+%          Set true to save video to a hard-coded path. 
 %OUTPUTS: None
 function string_simulation(modality, vidflag)
     % optional argument that defaults to off
@@ -56,7 +62,7 @@ function string_simulation(modality, vidflag)
     if modality > 0
         tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
         [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
-    end    
+    end   
 
     % forces the video to be high-quality
     set(fig1,'units','pixels','position',[0 0 1440 1080])
@@ -102,8 +108,10 @@ function string_simulation(modality, vidflag)
         Uf = Uf_func(tlist(j));
         y_positions = [0;U(:,j);Uf];
         set(string, 'xdata', x_positions, 'ydata', y_positions);
-        axis equal;
-        axis(ax_size);
+        if j == 1
+            axis equal;
+            axis(ax_size);
+        end
         drawnow;
             
         % compare with the mode shape if desired
@@ -111,8 +119,10 @@ function string_simulation(modality, vidflag)
             nexttile(2)
             y_positions = [0;U_mode(:,modality);Uf_func(tlist(1))];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
-            axis(ax_size);
+            if j == 1
+                axis equal;
+                axis(ax_size);
+            end
             drawnow;
         end
 
