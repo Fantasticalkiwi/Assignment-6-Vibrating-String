@@ -21,7 +21,7 @@ function traveling_waves_simulation(modality, vidflag)
     Uf_func = string_params.Uf_func;
 
     % load string_params into rate function
-    func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params);
+    func = @(t_in,V_in) string_rate_func02(t_in,V_in,string_params);
 
     % set initial conditions
     U0 = zeros(n,1);
@@ -36,7 +36,6 @@ function traveling_waves_simulation(modality, vidflag)
     if vidflag
         %mypath1 = 'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
         mypath1 ='C:\Users\kyue\OneDrive - Olin College of Engineering\Documents\MATLAB\Numerical Methods\Assignment-6-Traversing-Wave';
- 
         fname = sprintf('video%g.avi',modality);
         input_fname = [mypath1, fname];
 
@@ -53,6 +52,8 @@ function traveling_waves_simulation(modality, vidflag)
         tiledlayout(3,1,'TileSpacing','compact','Padding','compact');
 
         [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
+        Vlist = Vlist';
+        tlist = tlist';
 
         % set up discrete model parameters and integration
         n_discrete = 5;
@@ -112,25 +113,31 @@ function traveling_waves_simulation(modality, vidflag)
     x_positions = linspace(0,dx*n+2,n+2);
     for j = 1:length(tlist)
         Uf = Uf_func(tlist(j));
-        y_positions = [0;U(j,:)';Uf]
+        y_positions = [0;U(j,:)';Uf];
         set(string, 'xdata', x_positions, 'ydata', y_positions);
-        axis equal;
-        axis(ax_size);
+        if j == 1
+            axis equal;
+            axis(ax_size);
+        end
         drawnow;
 
         if modality > 0                        
             nexttile(2)
             y_positions = [0;Dlist(:,j);Uf_func(Dtlist(j))];
             set(discrete_string, 'xdata', discrete_x, 'ydata', y_positions);
-            axis equal;
-            axis(ax_size); 
+            if j == 1
+                axis equal;
+                axis(ax_size);
+            end
             drawnow;
 
             nexttile(3)
             y_positions = [0;U_mode(:,modality);Uf_func(tlist(1))];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
-            axis equal;
-            axis(ax_size);
+            if j == 1
+                axis equal;
+                axis(ax_size);
+            end
             drawnow;
         end
 
