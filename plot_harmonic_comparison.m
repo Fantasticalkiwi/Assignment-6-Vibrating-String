@@ -3,28 +3,39 @@
 %INPUTS: None
 %OUTPUTS: None
 function plot_harmonic_comparison()
-    num_masses = [3, 20, 200]; % i actually don't understand this
+    num_masses = [3, 20, 100, 200]; 
+    figure(1)
+    tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
+    sgtitle("Vibrating String: Model Harmonics vs Mass", Interpreter="latex", FontSize=32)
     for i = 1:length(num_masses)
-        harmonics = 10;
+        harmonics = num_masses(i);
         harmonics_list = linspace(1,harmonics,harmonics);
-        cont_string = init_string_params(300,"pulse");
-        discrete_string = init_string_params(3, "pulse");
-    
-        % calculate resonant frequency
-        for j = 1:harmonics
-            discrete_freq = harmonics_list(j)*randi([1,1000],1); % calculation here
-            cont_freq = harmonics_list(j); % calculation here
-        end
+        cont_params = init_string_params(300,"pulse");
+        discrete_params = init_string_params(3, "pulse");
 
-        figure(i)
-        subplot(2,1,i)
+        [M_mat,K_mat] = construct_2nd_order_matrices(discrete_params);
+        [~,eigvals] = eig(K_mat,M_mat);
+        omega_n = sqrt(diag(eigvals));
+        discrete_freq = omega_n;
+
+        Tf = string_params.Tf;
+        rho = string_params.rho;
+        L = string_params.L;
+        cont_freq = sqrt(Tf/rho) * pi * harmonics_list / L;
+
+        nexttile()
         grid on; hold on;
-        subplot(harmonics, cont_freq, '.', 'Color', 'g', 'MarkerSize', 4, 'DisplayName','Continuous Model');
-        subplot(harmonics, discrete_freq, '.', 'Color', 'r', 'MarkerSize', 4, 'DisplayName','Discrete Model');
+        plot(harmonics, cont_freq, '.', 'Color', 'g', 'MarkerSize', 4, 'DisplayName','Continuous Model');
+        plot(harmonics, discrete_freq, '.', 'Color', 'r', 'MarkerSize', 4, 'DisplayName','Discrete Model');
         set(gca,'TickLabelInterpreter','latex', FontSize=14)
-        title("Vibrating String: Model Frequency Error", Interpreter="latex", FontSize=32)
-        xlabel("Number of Masses (-)", Interpreter="latex", FontSize=18);
-        ylabel("Error (-)", Interpreter="latex", FontSize=18);
-        legend()
+        title(sprintf("%g Masses", num_masses(i)), Interpreter="latex", FontSize = 20);
+        xlabel("Harmonic Index (-)", Interpreter="latex", FontSize=18);
+        ylabel("Frequency (-)", Interpreter="latex", FontSize=18);
     end
+
+    my_legend = legend();
+    my_legend.Layout.Tile = 'south';
+    my_legend.ItemTokenSize(1) = 50;
+    set(my_legend,"interpreter","latex","Fontsize",16,'Orientation', 'Horizontal');
+
 end
