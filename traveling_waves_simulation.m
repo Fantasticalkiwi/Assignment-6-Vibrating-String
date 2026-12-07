@@ -8,7 +8,7 @@
 %          Set true to save video to a hard-coded path.  
 %OUTPUTS: None
 function traveling_waves_simulation(modality, vidflag)
-    % optional arguments that default to 
+    % optional arguments that default to zero
     arguments
         modality (1,:) double = 0;
         vidflag (1,:) double = 0;
@@ -54,7 +54,7 @@ function traveling_waves_simulation(modality, vidflag)
     clf
     fig1 = figure(1);
     if modality > 0
-        tiledlayout(3,1,'TileSpacing','compact','Padding','compact');
+        tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
 
         [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
         Vlist = Vlist';
@@ -85,7 +85,7 @@ function traveling_waves_simulation(modality, vidflag)
 
     % for a modality plot, initalize a second and third tile
     if modality > 0
-        sgtitle("Traversing Wave: Modal Comparison", Interpreter="latex")
+        sgtitle(sprintf("Continuous vs Discrete Shapes for Modality %g",modality), Interpreter="latex")
         title(sprintf("Mode %g Animation", modality), Interpreter="latex");
 
         % discrete model mode

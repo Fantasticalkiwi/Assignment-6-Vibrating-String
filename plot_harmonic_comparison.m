@@ -2,7 +2,7 @@
 % a vibrating strong model as a function of the number of masses.
 %INPUTS: None
 %OUTPUTS: None
-function harmonic_comparison_plots()
+function plot_harmonic_comparison()
     num_masses = [3, 20, 200]; % i actually don't understand this
     for i = 1:length(num_masses)
         harmonics = 10;
