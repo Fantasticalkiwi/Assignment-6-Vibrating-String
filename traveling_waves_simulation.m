@@ -22,8 +22,10 @@ function traveling_waves_simulation(modality, vidflag)
     % initialize string parameters
     string_params = init_string_params(num_masses, "pulse");
     n = string_params.n;
+    v = string_params.v;
     dx = string_params.dx;
     Uf_func = string_params.Uf_func;
+    L = string_params.L;
 
     % load string_params into rate function
     func = @(t_in,V_in) string_rate_func02(t_in,V_in,string_params);
@@ -76,10 +78,12 @@ function traveling_waves_simulation(modality, vidflag)
     hold on; 
     string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'g', ...
         'LineWidth', 2, 'MarkerSize', 4);
+    speed = plot(0, 0, '.-', 'Color', 'b', 'LineWidth', 2, 'MarkerSize', 4);
     sgtitle("String Simulation: Traversing Wave", Interpreter="latex")
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
     set(gca,'TickLabelInterpreter','latex')
+    legend("String", "Speed Line")
     axis equal;
     axis(ax_size);
 
@@ -116,10 +120,15 @@ function traveling_waves_simulation(modality, vidflag)
     % plot the animation
     U = Vlist(:,1:n);
     x_positions = linspace(0,dx*n+2,n+2);
+    speed_y = linspace(-2,2,length(x_positions));
+    offset = b_spline_pulse(.2,.4,1.8); %offset
+    speed_x = L - v.*tlist;
     for j = 1:length(tlist)
         Uf = Uf_func(tlist(j));
         y_positions = [0;U(j,:)';Uf];
         set(string, 'xdata', x_positions, 'ydata', y_positions);
+
+        set(speed, 'xdata', ones(1,length(y_positions)) .*speed_x(j) - offset, 'ydata', speed_y);
         if j == 1
             axis equal;
             axis(ax_size);
