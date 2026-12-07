@@ -26,9 +26,10 @@
 %         y_positions are approximated at
 % V_list: the vector of positions, [y0', y1', y2', ..., (y_end)'] at each time 
 %         step for each mass
-function [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist)
+function [tlist,Vlist,U_mode,Uf_func] = modal_analysis(string_params,modality,epsilon,tlist)
     % initialize parameters
     n = string_params.n;
+    amplitude_Uf = string_params.Uf;
     V_eq = zeros(n*2,1);
 
     % construct parameter matrices
@@ -50,6 +51,8 @@ function [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tl
         Vlist(end+1,:) = y_position;
     end
     
+    % create the end function corresponding to this mode shape
+    Uf_func = @(t_in) amplitude_Uf*cos(omega_n(modality)*t_in); 
 end
 
 

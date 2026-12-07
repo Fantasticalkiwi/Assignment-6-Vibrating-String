@@ -1,16 +1,11 @@
 % Function that simulates the vibrating string.
 %INPUTS: 
-% modality: An integer corresponding to the desired mode shape to plot.
-%           Input zero for no comparison; input a number greater than zero
-%           to see the mode shape of that number animated, in still, and
-%           compared to the discrete model. 
 % vidflag: A boolean determining whether or not a video should be saved.
 %          Set true to save video to a hard-coded path.  
 %OUTPUTS: None
-function traveling_waves_simulation(modality, vidflag)
+function traveling_waves_simulation(vidflag)
     % optional arguments that default to zero
     arguments
-        modality (1,:) double = 0;
         vidflag (1,:) double = 0;
     end
 
@@ -23,7 +18,6 @@ function traveling_waves_simulation(modality, vidflag)
     string_params = init_string_params(num_masses, "pulse");
     n = string_params.n;
     v = string_params.v;
-    dx = string_params.dx;
     Uf_func = string_params.Uf_func;
     L = string_params.L;
 
@@ -35,7 +29,6 @@ function traveling_waves_simulation(modality, vidflag)
     %dUdt0 = randi([-2 2],n,1);
     dUdt0 = zeros(n,1);
     V0 = [U0;dUdt0];
-    epsilon = 1;
 
     % run the integration
     [tlist,Vlist] = ode45(func, tspan, V0);
@@ -55,20 +48,6 @@ function traveling_waves_simulation(modality, vidflag)
     % for plotting mode shapes, create a tiled layout
     clf
     fig1 = figure(1);
-    if modality > 0
-        tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
-
-        [tlist,Vlist,U_mode] = modal_analysis(string_params,modality,epsilon,tlist);
-        Vlist = Vlist';
-        tlist = tlist';
-
-        % set up discrete model parameters and integration
-        n_discrete = 5;
-        discrete_string_params = init_string_params(n_discrete, "pulse");
-        discrete_dx = discrete_string_params.dx;
-        discrete_x = linspace(0,discrete_dx*n_discrete+2,n_discrete+2);
-        [Dlist, DU_mode, D_omegan] = modal_analysis_wave(discrete_string_params,modality,epsilon,tlist);
-    end    
 
     % forces the video to be high-quality
     set(fig1,'units','pixels','position',[0 0 1440 1080])
@@ -86,40 +65,11 @@ function traveling_waves_simulation(modality, vidflag)
     legend("String", "Speed Line")
     axis equal;
     axis(ax_size);
-
-    % for a modality plot, initalize a second and third tile
-    if modality > 0
-        sgtitle(sprintf("Continuous vs Discrete Shapes for Modality %g",modality), Interpreter="latex")
-        title(sprintf("Mode %g Animation", modality), Interpreter="latex");
-
-        % discrete model mode
-        nexttile(2)
-        discrete_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'r', ...
-            'LineWidth', 2, 'MarkerSize', 20);
-        axis equal; 
-        axis(ax_size);
-        xlabel("$X$ Position (-)", Interpreter="latex");
-        ylabel("$Y$ Position (-)", Interpreter="latex");
-        title(sprintf("Mode Shape %g",modality), Interpreter="latex");
-        set(gca,'TickLabelInterpreter','latex')
-
-        % mode shape
-        nexttile(3)
-        plot_string = plot(0, 0, '.-', 'Color', 'k', 'MarkerEdgeColor', 'b', ...
-            'LineWidth', 2, 'MarkerSize', 20);
-        axis equal; 
-        axis(ax_size);
-        xlabel("$X$ Position (-)", Interpreter="latex");
-        ylabel("$Y$ Position (-)", Interpreter="latex");
-        title(sprintf("Mode Shape %g at frequency %g rad/s",modality, D_omegan), Interpreter="latex");
-        set(gca,'TickLabelInterpreter','latex')
-    end
-
     fontsize(scale=1.5)
 
     % plot the animation
     U = Vlist(:,1:n);
-    x_positions = linspace(0,dx*n+2,n+2);
+    x_positions = linspace(0,L,n+2);
     speed_y = linspace(-2,2,length(x_positions));
     offset = b_spline_pulse(.2,.4,1.8); %offset
     speed_x = L - v.*tlist;
@@ -127,33 +77,12 @@ function traveling_waves_simulation(modality, vidflag)
         Uf = Uf_func(tlist(j));
         y_positions = [0;U(j,:)';Uf];
         set(string, 'xdata', x_positions, 'ydata', y_positions);
-
         set(speed, 'xdata', ones(1,length(y_positions)) .*speed_x(j) - offset, 'ydata', speed_y);
         if j == 1
             axis equal;
             axis(ax_size);
         end
         drawnow;
-
-        if modality > 0                        
-            nexttile(2)
-            y_positions = [0;Dlist(:,j);Uf_func(tlist(j))];
-            set(discrete_string, 'xdata', discrete_x, 'ydata', y_positions);
-            if j == 1
-                axis equal;
-                axis(ax_size);
-            end
-            drawnow;
-
-            nexttile(3)
-            y_positions = [0;DU_mode(:,modality);Uf_func(tlist(1))];
-            set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
-            if j == 1
-                axis equal;
-                axis(ax_size);
-            end
-            drawnow;
-        end
 
         if vidflag
             %capture a frame (what is currently plotted)

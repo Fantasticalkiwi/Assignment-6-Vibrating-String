@@ -18,15 +18,20 @@ function plot_harmonic_comparison()
         omega_n = sqrt(diag(eigvals));
         discrete_freq = omega_n;
 
-        Tf = cont_params.Tf;
-        rho = cont_params.rho;
+        v = cont_params.v;
         L = cont_params.L;
-        cont_freq = sqrt(Tf/rho) * pi * harmonics_list / L;
+        cont_freq = v * pi * harmonics_list / L;
+
+        if i < 3
+            m = 25;
+        else
+            m = 15;
+        end
 
         nexttile()
         grid on; hold on;
-        plot(harmonics_list, cont_freq, '.', 'Color', 'g', 'MarkerSize', 15, 'DisplayName','Continuous Model');
-        plot(harmonics_list, discrete_freq, '.', 'Color', 'r', 'MarkerSize', 15, 'DisplayName','Discrete Model');
+        plot(harmonics_list, cont_freq, '.', 'Color', 'k', 'MarkerSize', m, 'DisplayName','Continuous Model');
+        plot(harmonics_list, discrete_freq, '.', 'Color', 'r', 'MarkerSize', m, 'DisplayName','Discrete Model');
         set(gca,'TickLabelInterpreter','latex', FontSize=14)
         title(sprintf("%g Masses", num_masses(i)), Interpreter="latex", FontSize = 20);
         xlabel("Harmonic Index (-)", Interpreter="latex", FontSize=18);

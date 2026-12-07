@@ -19,9 +19,9 @@ function plot_modal_error(modality)
 
     % calculate true frequency
     string_params = init_string_params(num_masses, "pulse");
-    Tf = string_params.Tf;
-    rho = string_params.rho;
+    v = string_params.v;
     L = string_params.L;
+    true_freq = v * pi * modality / L;
 
     % calculate discrete model frequency
     for j = 1:total_masses
@@ -32,7 +32,6 @@ function plot_modal_error(modality)
         omega_n = sqrt(diag(eigvals));
         discrete_freq = omega_n(modality);
 
-        true_freq = sqrt(Tf/rho) * pi * j / L;
         % calculate error
         error(j) = abs(discrete_freq - true_freq)/true_freq;
     end
