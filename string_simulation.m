@@ -14,18 +14,21 @@ function string_simulation(modality, vidflag)
         modality (1,:) double = 0;
         vidflag (1,:) double = 0;
     end
-
     % hardcoded conditions that one may wish to alter
     num_masses = 3;
     ax_size = [-1,11,-2,2];
-    tspan = [0 10];
+    tspan = [0 1000];
 
     % initialize string parameters
     string_params = init_string_params(num_masses, "cosine");
+    
+    if modality > 0
+        [U_mode, string_params] = modal_analysis(string_params,modality);
+    end  
+
     n = string_params.n;
     L = string_params.L;
     Uf_func = string_params.Uf_func;
-
     % load string_params into rate function
     func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params);
 
@@ -61,7 +64,6 @@ function string_simulation(modality, vidflag)
     fig1 = figure(1);
     if modality > 0
         tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
-        [tlist,Vlist,U_mode,Uf_func] = modal_analysis(string_params,modality,epsilon,tlist);
     end   
 
     % forces the video to be high-quality

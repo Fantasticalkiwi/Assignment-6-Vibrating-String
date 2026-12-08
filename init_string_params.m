@@ -20,7 +20,7 @@ function string_params = init_string_params(num_masses, func)
     damping_coeff = 0;
     dx = string_length/(num_masses+1);
     amplitude_Uf = 0.5;
-    omega_Uf = 1;
+    omega_Uf = .4;
     rho = total_mass/string_length;
     %v = wavespeed
     v = sqrt(tension_force/rho);
@@ -32,6 +32,8 @@ function string_params = init_string_params(num_masses, func)
         w = .4; h = 1.8;
         Uf_func = @(t) b_spline_pulse(t,w,h);
         dUfdt_func = @(t) b_spline_pulse_derivative(t,w,h);
+            string_params.w = w;
+
     end
 
     % generate struct
