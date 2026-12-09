@@ -33,7 +33,7 @@ function [U_mode,string_params] = modal_analysis(string_params,modality)
     V_eq = zeros(n*2,1);
 
     % construct parameter matrices
-    [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+    [M_mat, K_mat] = construct_2nd_order_matrices(string_params);
     
     % solve the generalized eigenvalue problem
     [U_mode,eigvals] = eig(K_mat,M_mat);

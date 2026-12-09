@@ -15,7 +15,7 @@ function string_simulation(modality, vidflag)
         vidflag (1,:) double = 0;
     end
     % hardcoded conditions that one may wish to alter
-    num_masses = 3;
+    num_masses = 20;
     ax_size = [-1,11,-2,2];
     tspan = [0 1000];
 
@@ -42,7 +42,7 @@ function string_simulation(modality, vidflag)
     error_desired = 1e-6;
     growth_limit = 5;
     epsilon = 1;
-
+    
     % run the integration
         [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
             h_ref,BT_struct,p,error_desired,growth_limit);
