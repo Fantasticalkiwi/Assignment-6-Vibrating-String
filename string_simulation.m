@@ -16,8 +16,6 @@ function string_simulation(modality, vidflag)
     end
     % hardcoded conditions that one may wish to alter
     num_masses = 20;
-    ax_size = [-1,11,-2,2];
-    tspan = [0 1000];
 
     % initialize string parameters
     string_params = init_string_params(num_masses, "cosine");
@@ -42,13 +40,26 @@ function string_simulation(modality, vidflag)
     error_desired = 1e-6;
     growth_limit = 5;
     epsilon = 1;
+    omega = string_params.omega_Uf;
+
+    %change how long animation takes
+    tspan = linspace(0,80*1/omega,100);
     
+
     % run the integration
-        [tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
-            h_ref,BT_struct,p,error_desired,growth_limit);
+        %[tlist,Vlist] = explicit_RK_variable_step_integration(func,tspan,V0,...
+        %    h_ref,BT_struct,p,error_desired,growth_limit);
+
+            [tlist,Vlist] = ode45(func, tspan, V0);
+            tlist = tlist';
+            Vlist = Vlist';
+            U = Vlist(1:n,:);
+
+        ax_size = [-1,11,min(U,[],'all')*1.1,max(U,[],'all')*1.1];
+
 
     if vidflag
-        mypath1 = 'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
+        mypath1 = 'C:\Users\kyue\OneDrive - Olin College of Engineering\Documents\MATLAB\Numerical Methods\Assignment-6-Vibrating-String';%'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
         fname = sprintf('video%g.avi',modality);
         input_fname = [mypath1, fname];
 
@@ -104,7 +115,6 @@ function string_simulation(modality, vidflag)
     fontsize(scale=1.5)
 
     % plot the animation
-    U = Vlist(1:n,:);
     x_positions = linspace(0,L,n+2);
     for j = 1:length(tlist)
         Uf = Uf_func(tlist(j));
@@ -119,7 +129,7 @@ function string_simulation(modality, vidflag)
         % compare with the mode shape if desired
         if modality > 0
             nexttile(2)
-            y_positions = [0;U_mode(:,modality);Uf_func(tlist(1))];
+            y_positions = [0;U_mode(:,modality);0];%Uf_func(tlist(1))];
             set(plot_string, 'xdata', x_positions, 'ydata', y_positions);
             if j == 1
                 axis equal;

@@ -39,12 +39,11 @@ function traveling_waves_simulation(vidflag)
     if vidflag
         %mypath1 = 'C:\Users\jshen\OneDrive - Olin College of Engineering\2026-27\MechEMath\Assignment-6-Vibrating-String\';
         mypath1 ='C:\Users\kyue\OneDrive - Olin College of Engineering\Documents\MATLAB\Numerical Methods\Assignment-6-Traversing-Wave';
-        fname = sprintf('video%g.avi',modality);
+        fname = sprintf('video%g.avi');
         input_fname = [mypath1, fname];
 
         % create a videowriter, which will write frames to the animation file
         writerObj = VideoWriter(input_fname);
-        writerObj.framerate = 30;
         open(writerObj); %must call open before writing any frames
     end
 
@@ -66,14 +65,14 @@ function traveling_waves_simulation(vidflag)
     xlabel("$X$ Position (-)", Interpreter="latex");
     ylabel("$Y$ Position (-)", Interpreter="latex");
     set(gca,'TickLabelInterpreter','latex')
-    legend("String", "Speed Line")
+    legend([string,speed], ["String","Speed Line"])
     axis equal;
     axis(ax_size);
     fontsize(scale=1.5)
 
     % plot the animation
     U = Vlist(:,1:n);
-    x_positions = linspace(0,dx*n+2,n+2);
+    x_positions = linspace(0,L,n+2);
     speed_y = [-3,3];
     frame_index = 1;
     tstart = tic;
@@ -96,6 +95,7 @@ function traveling_waves_simulation(vidflag)
         if x > L
             x = 2*L - x;  
         end
+        
         set(speed, 'xdata', ones(1,length(speed_y)) .*x, 'ydata', speed_y);
         if j == 1
             axis equal;
